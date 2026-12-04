@@ -1,4 +1,4 @@
-[woozi-ticketing.html](https://github.com/user-attachments/files/35849146/woozi-ticketing.html)
+[woozi-ticketing.html](https://github.com/user-attachments/files/35849196/woozi-ticketing.html)
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -133,7 +133,7 @@ R();
 const isAdmin=()=>S.uid==="test";
 const hp=(id,pw)=>{let h=5381;for(const c of id+"|"+pw+"|wz"){h=((h*33)^c.charCodeAt(0))>>>0}return h.toString(36)};
 const IC='style="width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:var(--tx);font-size:16px"';
-V.login=()=>`<div class="center" style="padding-top:20px"><div class="serif" style="font-size:30px">WOOZI THE KING</div><div class="mut" style="margin-top:6px">${S.lm==="up"?"회원가입":"로그인"}</div></div>${S.nodb?'<div class="note">서버 설정이 비어 있어요. 파일 맨 위의 SUPABASE_URL / SUPABASE_KEY를 확인해주세요</div>':""}<div class="card"><input type="text" id="lid" ${IC} maxlength="12" placeholder="아이디 (영문·숫자 2~12자)" autocapitalize="off" autocomplete="off" value="${esc(S.lidv||"")}">${S.lm==="up"?`<input type="text" id="lnk" ${IC} maxlength="12" placeholder="닉네임 (비우면 아이디)" autocomplete="off">`:""}<input type="text" id="lpw" ${IC} maxlength="4" inputmode="numeric" placeholder="핀번호 4자리" autocomplete="off" style="-webkit-text-security:disc;width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:var(--tx);font-size:16px" onkeydown="if(event.key==='Enter')doAuth()"></div><button class="btn" onclick="doAuth()">${S.lm==="up"?"가입하고 시작":"로그인"}</button><button class="btn g" onclick="S.lidv=$('#lid').value;S.lm=S.lm==='up'?'in':'up';R()">${S.lm==="up"?"이미 계정이 있어요":"회원가입"}</button>`;
+V.login=()=>`<div class="center" style="padding-top:20px"><div class="serif" style="font-size:30px">WOOZI THE KING</div><div class="mut" style="margin-top:6px">${S.lm==="up"?"회원가입":"로그인"}</div></div>${S.diag?`<div class="note" style="word-break:break-all">${esc(S.diag)}</div>`:""}${S.nodb?'<div class="note">서버 설정이 비어 있어요. 파일 맨 위의 SUPABASE_URL / SUPABASE_KEY를 확인해주세요</div>':""}<div class="card"><input type="text" id="lid" ${IC} maxlength="12" placeholder="아이디 (영문·숫자 2~12자)" autocapitalize="off" autocomplete="off" value="${esc(S.lidv||"")}">${S.lm==="up"?`<input type="text" id="lnk" ${IC} maxlength="12" placeholder="닉네임 (비우면 아이디)" autocomplete="off">`:""}<input type="text" id="lpw" ${IC} maxlength="4" inputmode="numeric" placeholder="핀번호 4자리" autocomplete="off" style="-webkit-text-security:disc;width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:var(--tx);font-size:16px" onkeydown="if(event.key==='Enter')doAuth()"></div><button class="btn" onclick="doAuth()">${S.lm==="up"?"가입하고 시작":"로그인"}</button><button class="btn g" onclick="S.lidv=$('#lid').value;S.lm=S.lm==='up'?'in':'up';R()">${S.lm==="up"?"이미 계정이 있어요":"회원가입"}</button>`;
 async function doAuth(){
 if(!db){toast(S.nodb?"서버에 연결하지 못했어요. claude.ai에 로그인한 상태에서 링크를 다시 열어주세요":"서버에 연결 중이에요. 잠시 후 다시 눌러주세요");return}
 const id=$("#lid").value.trim().toLowerCase(),pw=$("#lpw").value.trim();
@@ -194,7 +194,7 @@ async function resetAll(){if(!S.rs){S.rs=1;R();setTimeout(()=>{S.rs=0;if(S.step=
 (async()=>{R();
 if(!window.supabase||SUPABASE_URL.indexOf("PASTE")===0){S.nodb=true;R();return}
 sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-await Promise.all([loadSeats(),loadCfg()]);
+try{const t=await sb.from("accounts").select("id").limit(1);S.diag=t.error?"연결 오류: "+[t.error.code,t.error.message,t.error.details,t.error.hint].filter(Boolean).join(" | "):"서버 연결 OK ✅"}catch(e){S.diag="연결 예외: "+(e&&e.message||e)}R();await Promise.all([loadSeats(),loadCfg()]);
 try{sb.channel("wz").on("postgres_changes",{event:"*",schema:"public",table:"seats"},loadSeats).on("postgres_changes",{event:"*",schema:"public",table:"config"},loadCfg).subscribe()}catch(e){}
 setInterval(()=>{loadSeats();loadCfg()},5000);
 try{const ss=JSON.parse(localStorage.getItem("wz_sess")||"null");if(ss&&ss.id){const r=await sb.from("accounts").select("*").eq("id",ss.id).maybeSingle();if(r.data&&r.data.h===hp(ss.id,ss.pw)){S.uid=ss.id;S.name=r.data.nick||ss.id;go("home")}}}catch(e){}
