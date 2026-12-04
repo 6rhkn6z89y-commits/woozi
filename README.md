@@ -1,3 +1,5 @@
+[woozi-ticketing.html](https://github.com/user-attachments/files/35849146/woozi-ticketing.html)
+<!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WOOZI THE KING · 티켓팅</title>
@@ -59,7 +61,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const won=n=>n.toLocaleString("ko-KR")+"원";
 let S={step:"login",sel:null,name:"",pay:"신용카드",left:300,seats:{},uid:null,cw:null,ready:false},T,db=null;
 try{S.name=localStorage.getItem("wz_nick")||""}catch(e){}
-function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
 const owner=id=>S.seats[id]&&S.seats[id].owner;
 const mineAny=()=>SP.some(s=>S.uid&&owner(s.id)===S.uid);
 const free=()=>SP.filter(s=>!owner(s.id)).length;
@@ -166,8 +168,8 @@ if(!/^[a-z0-9_-]{2,12}$/.test(id)){toast("아이디는 영문·숫자 2~12자예
 if(!/^\d{4}$/.test(pw)){toast("핀번호는 숫자 4자리예요");return}
 if(S.busy)return;S.busy=true;
 try{
-if(S.lm==="up"){const nk=($("#lnk").value.trim())||id;const r=await sb.from("accounts").insert({id:id,nick:nk,h:hp(id,pw)});if(r.error){S.busy=false;toast(r.error.code==="23505"?"이미 있는 아이디예요":"가입에 실패했어요");return}S.name=nk}
-else{const r=await sb.from("accounts").select("*").eq("id",id).maybeSingle();if(r.error){S.busy=false;toast("서버 오류예요");return}if(!r.data){S.busy=false;toast("없는 아이디예요. 회원가입을 해주세요");return}if(r.data.h!==hp(id,pw)){S.busy=false;toast("핀번호가 틀렸어요");return}S.name=r.data.nick||id}
+if(S.lm==="up"){const nk=($("#lnk").value.trim())||id;const r=await sb.from("accounts").insert({id:id,nick:nk,h:hp(id,pw)});if(r.error){S.busy=false;toast(r.error.code==="23505"?"이미 있는 아이디예요":"가입 실패: "+r.error.message);return}S.name=nk}
+else{const r=await sb.from("accounts").select("*").eq("id",id).maybeSingle();if(r.error){S.busy=false;toast("서버 오류: "+r.error.message);return}if(!r.data){S.busy=false;toast("없는 아이디예요. 회원가입을 해주세요");return}if(r.data.h!==hp(id,pw)){S.busy=false;toast("핀번호가 틀렸어요");return}S.name=r.data.nick||id}
 S.uid=id;try{localStorage.setItem("wz_sess",JSON.stringify({id:id,pw:pw}))}catch(e){}
 S.busy=false;go("home")}catch(e){S.busy=false;toast("오류가 났어요. 다시 시도해주세요")}}
 async function claim(){const n=$("#nm").value.trim();if(!n){toast("닉네임을 입력해주세요");return}if(S.busy)return;S.busy=true;
