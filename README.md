@@ -131,9 +131,9 @@ R();
 const isAdmin=()=>S.uid==="test";
 const hp=(id,pw)=>{let h=5381;for(const c of id+"|"+pw+"|wz"){h=((h*33)^c.charCodeAt(0))>>>0}return h.toString(36)};
 const IC='style="width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:var(--tx);font-size:16px"';
-V.login=()=>`<div class="center" style="padding-top:20px"><div class="serif" style="font-size:30px">WOOZI THE KING</div><div class="mut" style="margin-top:6px">${S.lm==="up"?"회원가입":"로그인"}</div></div><div class="card"><input type="text" id="lid" ${IC} maxlength="12" placeholder="아이디 (영문·숫자 2~12자)" autocapitalize="off" autocomplete="off" value="${esc(S.lidv||"")}">${S.lm==="up"?`<input type="text" id="lnk" ${IC} maxlength="12" placeholder="닉네임 (비우면 아이디)" autocomplete="off">`:""}<input type="text" id="lpw" ${IC} maxlength="4" inputmode="numeric" placeholder="핀번호 4자리" autocomplete="off" style="-webkit-text-security:disc;width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:var(--tx);font-size:16px" onkeydown="if(event.key==='Enter')doAuth()"></div><button class="btn" onclick="doAuth()">${S.lm==="up"?"가입하고 시작":"로그인"}</button><button class="btn g" onclick="S.lidv=$('#lid').value;S.lm=S.lm==='up'?'in':'up';R()">${S.lm==="up"?"이미 계정이 있어요":"회원가입"}</button>`;
+V.login=()=>`<div class="center" style="padding-top:20px"><div class="serif" style="font-size:30px">WOOZI THE KING</div><div class="mut" style="margin-top:6px">${S.lm==="up"?"회원가입":"로그인"}</div></div>${S.nodb?'<div class="note">서버에 연결하지 못했어요. claude.ai에 로그인한 상태에서 이 링크를 다시 열어주세요</div>':""}<div class="card"><input type="text" id="lid" ${IC} maxlength="12" placeholder="아이디 (영문·숫자 2~12자)" autocapitalize="off" autocomplete="off" value="${esc(S.lidv||"")}">${S.lm==="up"?`<input type="text" id="lnk" ${IC} maxlength="12" placeholder="닉네임 (비우면 아이디)" autocomplete="off">`:""}<input type="text" id="lpw" ${IC} maxlength="4" inputmode="numeric" placeholder="핀번호 4자리" autocomplete="off" style="-webkit-text-security:disc;width:100%;margin-top:10px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b1030;color:var(--tx);font-size:16px" onkeydown="if(event.key==='Enter')doAuth()"></div><button class="btn" onclick="doAuth()">${S.lm==="up"?"가입하고 시작":"로그인"}</button><button class="btn g" onclick="S.lidv=$('#lid').value;S.lm=S.lm==='up'?'in':'up';R()">${S.lm==="up"?"이미 계정이 있어요":"회원가입"}</button>`;
 async function doAuth(){
-if(!db){toast("서버에 연결 중이에요. 잠시 후 다시 눌러주세요");return}
+if(!db){toast(S.nodb?"서버에 연결하지 못했어요. claude.ai에 로그인한 상태에서 링크를 다시 열어주세요":"서버에 연결 중이에요. 잠시 후 다시 눌러주세요");return}
 const id=$("#lid").value.trim().toLowerCase(),pw=$("#lpw").value.trim();
 if(!/^[a-z0-9_-]{2,12}$/.test(id)){toast("아이디는 영문·숫자 2~12자예요");return}
 if(!/^\d{4}$/.test(pw)){toast("핀번호는 숫자 4자리예요");return}
@@ -156,7 +156,7 @@ async function resetAll(){if(!S.rs){S.rs=1;R();setTimeout(()=>{S.rs=0;if(S.step=
 (async()=>{
 R();
 try{
-db=await claude.use("db");
+for(let i=0;i<4&&!db;i++){try{db=await claude.use("db")}catch(e){}if(!db)await new Promise(r=>setTimeout(r,1500))}
 if(!db){S.nodb=true;R();return}
 db.collection("queue").onSnapshot(q=>{S.queue=q.docs.map(d=>Object.assign({id:d.id},d.data()));if(S.step==="queue")qcheck()},()=>{});
 db.doc("config/open").onSnapshot(d=>{S.openAt=d.exists?d.data().openAt:null;if(S.step==="home")R()},()=>{});
